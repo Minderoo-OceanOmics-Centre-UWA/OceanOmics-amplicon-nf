@@ -6,6 +6,7 @@ include { CUTADAPT as CUTADAPT_DEMUX_UC  } from '../../modules/local/cutadapt/ma
 include { CUTADAPT as CUTADAPT_DEMUX_UDI } from '../../modules/local/cutadapt/main.nf'
 include { CREATE_DEMUX_DEPENDENCIES      } from '../../modules/local/custom/createdemuxdependencies/main.nf'
 include { RENAME                         } from '../../modules/local/custom/rename/main.nf'
+include { CHECK_READCOUNTS               } from '../../modules/local/custom/check_readcounts/main.nf'
 include { SEQKIT_STATS as \
             ASSIGNED_STATS;
             SEQKIT_STATS as \
@@ -81,6 +82,13 @@ workflow CUTADAPT_WORKFLOW {
         "assigned"
     )
     ch_versions = ch_versions.mix(ASSIGNED_STATS.out.versions)
+
+    // MODULE: Make sure we haven't lost lots of reads after cutadapt
+    CHECK_READCOUNTS (
+        RAW_STATS.out.stats,
+        ASSIGNED_STATS.out.stats,
+        UNKNOWN_STATS.out.stats
+    )
 
     emit:
     reads           = ch_demuxed_reads                    // channel: [ val(meta), reads ]

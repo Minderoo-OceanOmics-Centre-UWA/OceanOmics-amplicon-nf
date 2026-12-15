@@ -536,7 +536,7 @@ workflow OCEANOMICS_AMPLICON {
     if (!params.start_from_lca) {
         if (params.split_fasta) {
             ch_fasta_split = ch_fasta_filtered
-            .splitFasta( by: 2000, file: true )
+            .splitFasta( by: params.split_size, file: true )
         } else {
             ch_fasta_split = ch_fasta_filtered
         }
@@ -922,11 +922,13 @@ workflow OCEANOMICS_AMPLICON {
                 ADD_EXPERIMENTRUNMETADATA.out.xlsx.first()
             )
 
-            CREATE_MERGED_TAXA_TABLE (
-                CREATE_FAIRE_METADATA.out.xlsx.collect(),
-                params.dbname,
-                params.db2name
-            )
+            if (! params.start_from_lca) {
+                CREATE_MERGED_TAXA_TABLE (
+                    CREATE_FAIRE_METADATA.out.xlsx.collect(),
+                    params.dbname,
+                    params.db2name
+                )
+            }
 
         } else {
             ch_notaxa_otu = RENAME_OTURAW.out.otu_raw.join(REFORMAT_OTUFINAL.out.otu_final)

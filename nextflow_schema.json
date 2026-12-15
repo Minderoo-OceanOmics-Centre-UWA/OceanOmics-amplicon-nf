@@ -316,6 +316,10 @@
                     "type": "boolean",
                     "default": false
                 },
+                "split_size": {
+                    "type": "integer",
+                    "default": 2000
+                },
                 "lulu_min_match": {
                     "type": "integer",
                     "description": "",
